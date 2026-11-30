@@ -37,9 +37,13 @@
 	bottom: calc(100% + 8px);
 	z-index: 20;
 	width: max-content;
-	max-width: min(22rem, 80vw);
-	background: var(--global-palette3, #16203A);
+	max-width: min(22rem, 100%);
+	/* Màu cố định, không dùng palette: ở chế độ tối palette3 thành màu sáng
+	   trong khi chữ vẫn trắng — hộp không đọc được. */
+	background: #16203A;
 	color: #fff;
+	border: 1px solid rgba(255, 255, 255, 0.18);
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 	border-radius: 8px;
 	padding: 0.7rem 0.9rem;
 	font-size: 0.85rem;
@@ -51,6 +55,19 @@
 	opacity: 0;
 	visibility: hidden;
 	transition: opacity 0.15s ease, visibility 0.15s ease;
+}
+
+/* Neo hộp vào ĐOẠN VĂN chứa thuật ngữ, không vào chính thuật ngữ: thuật ngữ
+   nằm cuối dòng (hoặc bị ngắt sang dòng sau) thì hộp neo theo từ sẽ tràn ra
+   ngoài mép phải. Trình duyệt chưa có :has() thì giữ cách neo theo từ. */
+@supports selector(:has(a)) {
+	.dql-tn {
+		position: static;
+	}
+
+	:where(p, li, td, dd, blockquote):has(> .dql-tn, > * > .dql-tn) {
+		position: relative;
+	}
 }
 
 .dql-tn:hover::after,
