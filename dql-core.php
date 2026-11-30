@@ -3,7 +3,7 @@
  * Plugin Name: Đá Quý Lục Yên — Lõi
  * Plugin URI:  https://daquylucyen.net.vn
  * Description: Dữ liệu và công cụ riêng của daquylucyen.net.vn: tra đá hợp mệnh theo năm sinh, từ điển thuật ngữ đá quý, đếm lượt xem bài viết.
- * Version:     1.2.1
+ * Version:     1.2.2
  * Author:      daquylucyen.net.vn
  * License:     GPL-2.0-or-later
  * Text Domain: dql-core
@@ -25,7 +25,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DQL_CORE_VERSION', '1.2.1' );
+define( 'DQL_CORE_VERSION', '1.2.2' );
 define( 'DQL_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DQL_CORE_URL', plugin_dir_url( __FILE__ ) );
 
@@ -53,6 +53,24 @@ function dql_core_init() {
 	DQL_Luot_Xem::init();
 }
 add_action( 'plugins_loaded', 'dql_core_init' );
+
+/**
+ * Xoá cache trang LiteSpeed một lần sau mỗi lần plugin đổi phiên bản.
+ *
+ * WP Pusher kéo code mới về nhưng không báo LiteSpeed, nên trang đã cache
+ * (giữ tới 7 ngày) vẫn mang HTML do bản cũ sinh ra — sửa cách in thuật ngữ
+ * Từ điển mà không thấy tác dụng. Theme có cơ chế giống hệt theo mtime
+ * style.css; plugin thì so DQL_CORE_VERSION với số đã lưu.
+ */
+function dql_core_purge_sau_trien_khai() {
+	if ( get_option( 'dql_core_phien_ban' ) === DQL_CORE_VERSION ) {
+		return;
+	}
+
+	update_option( 'dql_core_phien_ban', DQL_CORE_VERSION, true );
+	do_action( 'litespeed_purge_all' );
+}
+add_action( 'wp_loaded', 'dql_core_purge_sau_trien_khai' );
 
 /**
  * Nạp lại quy tắc đường dẫn khi bật plugin.

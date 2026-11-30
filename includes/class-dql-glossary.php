@@ -378,14 +378,23 @@ class DQL_Glossary {
 				continue;
 			}
 
+			/*
+			 * Lời giải nghĩa nằm trong THUỘC TÍNH, không nằm trong chữ của bài.
+			 *
+			 * Lỗi đã mắc (audit SEO 30/11/2026): bản cũ in lời giải nghĩa thành một
+			 * <span> ngay sau thuật ngữ. Mắt người không thấy vì CSS ẩn đi, nhưng
+			 * Google và mọi công cụ đọc chữ đều thấy câu bị chẻ đôi: "...thì đó là
+			 * đá nhân tạoĐá tổng hợp Đá được tạo ra trong phòng thí nghiệm… nhuộm
+			 * màu." Cùng một lời giải nghĩa lặp lại trên hàng chục bài thành nội
+			 * dung trùng. Hộp giải nghĩa giờ do CSS dựng từ data-tn và data-giai.
+			 */
 			$ra .= self::thoat( substr( $text, $vi_tri, $bat - $vi_tri ) );
 			$ra .= sprintf(
-				'<span class="dql-tn"><a class="dql-tn__tu" href="%s">%s</a>'
-				. '<span class="dql-tn__giai" role="tooltip"><strong>%s</strong> %s</span></span>',
-				esc_url( $tt['link'] ),
-				self::thoat( $tu ),
+				'<span class="dql-tn" data-tn="%s" data-giai="%s"><a class="dql-tn__tu" href="%s">%s</a></span>',
 				self::thoat( $tt['tu'] ),
-				self::thoat( $tt['nghia'] )
+				self::thoat( $tt['nghia'] ),
+				esc_url( $tt['link'] ),
+				self::thoat( $tu )
 			);
 
 			$da_dung[ $tt['id'] ] = true;

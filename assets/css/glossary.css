@@ -26,7 +26,12 @@
 	color: var(--global-palette1, #2563AC);
 }
 
-.dql-tn__giai {
+/* Hộp giải nghĩa dựng từ thuộc tính data-tn / data-giai, không phải từ chữ
+   trong bài: chữ trong DOM thì Google đọc thành một câu bị chẻ đôi. Dòng đầu
+   là tên thuật ngữ, "\A" + pre-line xuống dòng. */
+.dql-tn::after {
+	content: attr(data-tn) "\A" attr(data-giai);
+	white-space: pre-line;
 	position: absolute;
 	left: 0;
 	bottom: calc(100% + 8px);
@@ -38,20 +43,18 @@
 	border-radius: 8px;
 	padding: 0.7rem 0.9rem;
 	font-size: 0.85rem;
+	font-weight: 400;
+	font-style: normal;
 	line-height: 1.55;
+	text-align: left;
+	pointer-events: none;
 	opacity: 0;
 	visibility: hidden;
 	transition: opacity 0.15s ease, visibility 0.15s ease;
 }
 
-.dql-tn__giai strong {
-	display: block;
-	margin-bottom: 0.2rem;
-	color: #fff;
-}
-
-.dql-tn:hover .dql-tn__giai,
-.dql-tn:focus-within .dql-tn__giai {
+.dql-tn:hover::after,
+.dql-tn:focus-within::after {
 	opacity: 1;
 	visibility: visible;
 }
@@ -60,7 +63,7 @@
    trí, nên trên màn hình hẹp ta neo hộp theo mép trái vùng đọc thay vì theo
    từ — kém chính xác hơn nhưng không bao giờ tràn. */
 @media (max-width: 640px) {
-	.dql-tn__giai {
+	.dql-tn::after {
 		position: fixed;
 		left: 1rem;
 		right: 1rem;
