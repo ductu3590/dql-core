@@ -45,6 +45,43 @@ class DQL_Glossary {
 		add_filter( 'the_content', array( __CLASS__, 'danh_dau_thuat_ngu' ), 30 );
 
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
+
+		// Rank Math dựng tiêu đề trang /tu-dien/ theo mẫu "%pt_plural% Archive",
+		// ra "Từ điển Archive", description cũng lặp lại y như thế.
+		add_filter( 'rank_math/frontend/title', array( __CLASS__, 'tieu_de_trang_tu_dien' ) );
+		add_filter( 'rank_math/opengraph/facebook/og_title', array( __CLASS__, 'tieu_de_trang_tu_dien' ) );
+		add_filter( 'rank_math/opengraph/twitter/title', array( __CLASS__, 'tieu_de_trang_tu_dien' ) );
+		add_filter( 'rank_math/frontend/description', array( __CLASS__, 'mo_ta_trang_tu_dien' ) );
+		add_filter( 'rank_math/opengraph/facebook/og_description', array( __CLASS__, 'mo_ta_trang_tu_dien' ) );
+		add_filter( 'rank_math/opengraph/twitter/description', array( __CLASS__, 'mo_ta_trang_tu_dien' ) );
+	}
+
+	/**
+	 * Tiêu đề SEO của trang lưu trữ /tu-dien/.
+	 *
+	 * @param string $tieu_de Tiêu đề Rank Math dựng ra.
+	 * @return string
+	 */
+	public static function tieu_de_trang_tu_dien( $tieu_de ) {
+		if ( ! is_post_type_archive( self::CPT ) || is_paged() ) {
+			return $tieu_de;
+		}
+
+		return __( 'Từ điển đá quý: thuật ngữ ngọc học từ A–Z', 'dql-core' ) . ' - ' . get_bloginfo( 'name' );
+	}
+
+	/**
+	 * Mô tả SEO của trang lưu trữ /tu-dien/.
+	 *
+	 * @param string $mo_ta Mô tả Rank Math dựng ra.
+	 * @return string
+	 */
+	public static function mo_ta_trang_tu_dien( $mo_ta ) {
+		if ( ! is_post_type_archive( self::CPT ) ) {
+			return $mo_ta;
+		}
+
+		return __( 'Tra cứu từ A–Z các thuật ngữ ngọc học, khoáng vật và phong thủy gặp trong bài viết, mỗi mục kèm giải nghĩa ngắn gọn.', 'dql-core' );
 	}
 
 	/**
